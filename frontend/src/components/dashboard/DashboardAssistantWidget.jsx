@@ -11,7 +11,7 @@ const QUICK_PROMPTS = [
 ];
 
 export function DashboardAssistantWidget() {
-  const { backendHealth, preferences } = useCampus();
+  const { backendStatus, preferences } = useCampus();
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [answer, setAnswer] = useState('');
@@ -50,14 +50,7 @@ export function DashboardAssistantWidget() {
             <div>
               <h3 className="text-base font-semibold text-[#1F2A24]">AI Assistant</h3>
               <p className="text-[11px] text-[#66756B]">
-                {backendHealth.loading
-                  ? 'Connecting...'
-                  : !backendHealth.online
-                    ? 'Backend Offline'
-                    : backendHealth.mode === 'live'
-                      ? 'Gemini Live'
-                      : 'Demo Mode'}{' '}
-                • Quick Ask
+                {backendStatus.label === 'Live' ? 'Gemini Live' : backendStatus.label} • Quick Ask
               </p>
             </div>
           </div>

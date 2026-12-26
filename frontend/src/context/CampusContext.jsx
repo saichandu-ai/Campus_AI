@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { checkHealth } from '../services/api';
+import { getBackendStatus } from '../utils/backendStatus';
 import { DEFAULT_PREFERENCES, STORAGE_KEYS, generateId } from '../services/storage';
 import { getOffsetDateISO, getTodayISO } from '../utils/dateUtils';
 import {
@@ -837,6 +838,11 @@ export function CampusProvider({ children }) {
     setShowOnboarding(false);
   }, [setOnboardingDone]);
 
+  const backendStatus = useMemo(
+    () => getBackendStatus(backendHealth),
+    [backendHealth]
+  );
+
   const value = {
     tasks,
     goals,
@@ -848,6 +854,7 @@ export function CampusProvider({ children }) {
     notify,
     dismissToast,
     backendHealth,
+    backendStatus,
     refreshHealth,
     addTask,
     addMultipleTasks,

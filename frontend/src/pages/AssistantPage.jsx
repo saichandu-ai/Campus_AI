@@ -68,7 +68,7 @@ const LEARNING_MODES = [
 ];
 
 export function AssistantPage() {
-  const { backendHealth, preferences, quizResults, saveLearningSession, saveNote, notify } = useCampus();
+  const { backendHealth, backendStatus, preferences, quizResults, saveLearningSession, saveNote, notify } = useCampus();
 
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'documents' | 'quiz' | 'history'
   const [mode, setMode] = useState('learn');
@@ -175,15 +175,7 @@ export function AssistantPage() {
             <h2 className="text-sm sm:text-base font-bold text-[#1F2A24]">
               Buddy • AI Learning Environment
             </h2>
-            <p className="text-[11px] text-[#66756B]">
-              {backendHealth.loading
-                ? 'Connecting to CampusAI backend...'
-                : !backendHealth.online
-                  ? 'Backend Offline • Reconnecting...'
-                  : backendHealth.mode === 'live'
-                    ? `Gemini Live (${backendHealth.model})`
-                    : 'Demo Mode • FastAPI Connected'}
-            </p>
+            <p className="text-[11px] text-[#66756B]">{backendStatus.detail}</p>
           </div>
         </div>
 

@@ -63,6 +63,7 @@ export function DashboardLayout({ onStartDemo }) {
     markNotificationRead,
     markAllNotificationsRead,
     backendHealth,
+    backendStatus,
     refreshHealth,
     toasts,
     dismissToast,
@@ -206,13 +207,7 @@ export function DashboardLayout({ onStartDemo }) {
             <img
               src="/assets/3d/mascot-companion.webp"
               alt="Buddy AI"
-              title={`Buddy AI — ${
-                !backendHealth.online
-                  ? 'Offline'
-                  : backendHealth.mode === 'live'
-                    ? 'Gemini Live'
-                    : 'Demo Mode'
-              }`}
+              title={`Buddy AI — ${backendStatus.detail}`}
               className="h-9 w-auto object-contain animate-campus-float-slow"
             />
           ) : (
@@ -226,28 +221,12 @@ export function DashboardLayout({ onStartDemo }) {
                 <div className="flex items-center justify-between gap-1 text-xs font-semibold text-[#294635]">
                   <span className="truncate">Buddy AI</span>
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      !backendHealth.online
-                        ? 'bg-red-100 text-red-800'
-                        : backendHealth.mode === 'live'
-                          ? 'bg-[#547D5C]/15 text-[#294635]'
-                          : 'bg-[#7966A9]/15 text-[#7966A9]'
-                    }`}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${backendStatus.badgeClass}`}
                   >
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        !backendHealth.online
-                          ? 'bg-red-500'
-                          : backendHealth.mode === 'live'
-                            ? 'bg-[#547D5C]'
-                            : 'bg-[#7966A9]'
-                      }`}
+                      className={`h-1.5 w-1.5 rounded-full ${backendStatus.dotClass}`}
                     />
-                    {!backendHealth.online
-                      ? 'Offline'
-                      : backendHealth.mode === 'live'
-                        ? 'Live'
-                        : 'Demo'}
+                    {backendStatus.label}
                   </span>
                 </div>
                 <p className="mt-1 truncate text-[11px] text-[#5C6B61]">
@@ -325,11 +304,23 @@ export function DashboardLayout({ onStartDemo }) {
               </div>
             </form>
 
-            {/* Right Controls: Date, Demo, Notifications, Settings, Profile */}
+            {/* Right Controls: Date, Backend Status, Presentation, Notifications, Settings, Profile */}
             <div className="flex items-center gap-2 sm:gap-2.5">
               <span className="hidden xl:inline-block rounded-xl bg-[#EEE9DD]/85 px-3 py-1.5 text-xs font-medium text-[#294635]">
                 {formatDisplayDate()}
               </span>
+
+              <Tooltip label={`${backendStatus.detail} (Click to refresh)`} position="bottom">
+                <button
+                  type="button"
+                  onClick={refreshHealth}
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition hover:opacity-90 ${backendStatus.badgeClass}`}
+                  aria-label={`Backend status: ${backendStatus.label}`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${backendStatus.dotClass}`} />
+                  <span>{backendStatus.label}</span>
+                </button>
+              </Tooltip>
 
               {onStartDemo && (
                 <Tooltip label="Presentation Mode & Landing" position="bottom">

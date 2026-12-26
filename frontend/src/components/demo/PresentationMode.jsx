@@ -62,7 +62,7 @@ const SLIDES = [
 
 export function PresentationMode({ isOpen, onClose }) {
   const navigate = useNavigate();
-  const { backendHealth } = useCampus();
+  const { backendStatus } = useCampus();
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
@@ -113,15 +113,7 @@ export function PresentationMode({ isOpen, onClose }) {
         <div className="mt-5 space-y-4">
           <p className="text-sm leading-relaxed text-[#1F2A24]">{slide.summary}</p>
           <div className="rounded-2xl border border-[#547D5C]/25 bg-[#F7F5EF] px-4 py-3 text-xs text-[#294635]">
-            <strong>Presenter Note:</strong> {slide.note} (AI Backend:{' '}
-            {backendHealth.loading
-              ? 'Connecting...'
-              : !backendHealth.online
-                ? 'Offline'
-                : backendHealth.mode === 'live'
-                  ? 'Live Gemini'
-                  : 'Demo Mode'}
-            )
+            <strong>Presenter Note:</strong> {slide.note} (AI Backend: {backendStatus.label})
           </div>
         </div>
 

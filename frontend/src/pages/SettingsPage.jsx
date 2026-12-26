@@ -19,6 +19,7 @@ export function SettingsPage() {
     preferences,
     updatePreferences,
     backendHealth,
+    backendStatus,
     refreshHealth,
     loadSampleData,
     clearAllData,
@@ -345,13 +346,7 @@ export function SettingsPage() {
 
         <div className="mt-4 rounded-xl bg-[#F7F5EF] px-4 py-3 text-xs text-[#4B5A51]">
           Status:{' '}
-          <span className="font-semibold text-[#1F2A24]">
-            {!backendHealth.online
-              ? 'Offline (Unable to reach the FastAPI backend)'
-              : backendHealth.mode === 'live'
-                ? 'Online — Live Gemini AI active'
-                : 'Online — Demo Mode (Set GEMINI_API_KEY in backend/.env for live Gemini)'}
-          </span>
+          <span className="font-semibold text-[#1F2A24]">{backendStatus.detail}</span>
         </div>
       </div>
 

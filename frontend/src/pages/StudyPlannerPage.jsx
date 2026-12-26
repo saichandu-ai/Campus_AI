@@ -17,7 +17,7 @@ import { EmptyState } from '../components/EmptyState';
 import { FloatingAsset } from '../components/FloatingAsset';
 
 export function StudyPlannerPage() {
-  const { addTask, addMultipleTasks, backendHealth, notify } = useCampus();
+  const { addTask, addMultipleTasks, backendStatus, notify } = useCampus();
 
   const [form, setForm] = useState({
     learning_goal: '',
@@ -127,23 +127,9 @@ export function StudyPlannerPage() {
             </div>
           </div>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              backendHealth.loading
-                ? 'bg-[#EEE9DD] text-[#5C6B61]'
-                : !backendHealth.online
-                  ? 'bg-red-100 text-red-800'
-                  : backendHealth.mode === 'live'
-                    ? 'bg-[#A3B18A]/30 text-[#344E41]'
-                    : 'bg-[#E8E3F5] text-[#5B4B8A]'
-            }`}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${backendStatus.badgeClass}`}
           >
-            {backendHealth.loading
-              ? 'Connecting...'
-              : !backendHealth.online
-                ? 'Backend Offline'
-                : backendHealth.mode === 'live'
-                  ? 'Gemini Live Connected'
-                  : 'Demo Mode Ready'}
+            {backendStatus.label === 'Live' ? 'Gemini Live Connected' : backendStatus.label}
           </span>
         </div>
 

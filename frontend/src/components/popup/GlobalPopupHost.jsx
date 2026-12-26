@@ -77,7 +77,7 @@ function Object3DPanel({ meta }) {
 
 function BuddyChatPanel() {
   const navigate = useNavigate();
-  const { preferences, backendHealth, taskStats, focusStats } = useCampus();
+  const { preferences, backendStatus, taskStats, focusStats } = useCampus();
   const { closePopup, focusLocation } = usePopup();
 
   const smartPrompts = useMemo(() => {
@@ -136,15 +136,7 @@ function BuddyChatPanel() {
   return (
     <GlassModal
       title="Buddy • AI Student Companion"
-      subtitle={
-        backendHealth.loading
-          ? 'Connecting to CampusAI backend...'
-          : !backendHealth.online
-            ? 'Backend offline — retrying connection'
-            : backendHealth.mode === 'live'
-              ? `Connected to Gemini (${backendHealth.model})`
-              : 'Demo Mode active — Real FastAPI endpoint'
-      }
+      subtitle={backendStatus.detail}
       icon={Bot}
       maxWidth="max-w-xl"
     >
