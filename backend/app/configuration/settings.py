@@ -18,7 +18,7 @@ class Settings(BaseModel):
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
-            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173",
+            "https://campus-ai-rho-gold.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173",
         ).split(",")
         if origin.strip()
     ]

@@ -30,7 +30,7 @@ async function authRequest(path, options = {}) {
   try {
     res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   } catch {
-    throw new Error('Cannot reach CampusAI backend (port 8000).');
+    throw new Error('Cannot reach the CampusAI backend.');
   }
 
   const data = await res.json().catch(() => null);

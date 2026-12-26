@@ -347,7 +347,7 @@ export function SettingsPage() {
           Status:{' '}
           <span className="font-semibold text-[#1F2A24]">
             {!backendHealth.online
-              ? 'Offline (Start the FastAPI backend on port 8000)'
+              ? 'Offline (Unable to reach the FastAPI backend)'
               : backendHealth.mode === 'live'
                 ? 'Online — Live Gemini AI active'
                 : 'Online — Demo Mode (Set GEMINI_API_KEY in backend/.env for live Gemini)'}

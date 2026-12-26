@@ -3,7 +3,7 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 function formatApiError(status, data) {
   const rawDetail = data?.detail || data?.message;
   if (status === 404) {
-    return 'API endpoint not found (404). Please ensure the latest CampusAI FastAPI backend is running on port 8000.';
+    return 'API endpoint not found (404). Please ensure the latest CampusAI FastAPI backend is deployed and running.';
   }
   if (status === 422) {
     if (Array.isArray(rawDetail)) {
@@ -43,7 +43,7 @@ async function request(path, options = {}) {
     });
   } catch {
     throw new Error(
-      'Cannot connect to the CampusAI backend (port 8000). Please start or restart the FastAPI server.'
+      'Cannot connect to the CampusAI backend. Please verify your connection or try again shortly.'
     );
   }
 
@@ -100,7 +100,7 @@ export async function extractDocumentFile(file) {
       body: formData,
     });
   } catch {
-    throw new Error('Cannot connect to the CampusAI backend (port 8000) to upload document.');
+    throw new Error('Cannot connect to the CampusAI backend to upload document.');
   }
 
   const data = await response.json().catch(() => null);

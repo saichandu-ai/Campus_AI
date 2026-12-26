@@ -471,7 +471,7 @@ export function DashboardLayout({ onStartDemo }) {
               <span>
                 {!isOnline
                   ? 'You appear to be offline. Local tasks, notes, and goals remain saved in your browser.'
-                  : 'AI & Collaboration backend is currently unreachable on port 8000.'}
+                  : 'AI & Collaboration backend is currently unreachable.'}
               </span>
               <button
                 type="button"
