@@ -323,7 +323,7 @@ export function DashboardLayout({ onStartDemo }) {
               </Tooltip>
 
               {onStartDemo && (
-                <Tooltip label="Presentation Mode & Landing" position="bottom">
+                <Tooltip label="Open Presentation Walkthrough" position="bottom">
                   <button
                     type="button"
                     onClick={onStartDemo}
@@ -331,7 +331,7 @@ export function DashboardLayout({ onStartDemo }) {
                     aria-label="Open Presentation Mode"
                   >
                     <Presentation className="h-3.5 w-3.5" />
-                    <span className="hidden md:inline">Demo</span>
+                    <span className="hidden md:inline">Present</span>
                   </button>
                 </Tooltip>
               )}
