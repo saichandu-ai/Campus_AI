@@ -176,9 +176,13 @@ export function AssistantPage() {
               Buddy • AI Learning Environment
             </h2>
             <p className="text-[11px] text-[#66756B]">
-              {backendHealth.mode === 'live'
-                ? `Gemini Live (${backendHealth.model})`
-                : 'Demo Mode • FastAPI Connected'}
+              {backendHealth.loading
+                ? 'Connecting to CampusAI backend...'
+                : !backendHealth.online
+                  ? 'Backend Offline • Reconnecting...'
+                  : backendHealth.mode === 'live'
+                    ? `Gemini Live (${backendHealth.model})`
+                    : 'Demo Mode • FastAPI Connected'}
             </p>
           </div>
         </div>

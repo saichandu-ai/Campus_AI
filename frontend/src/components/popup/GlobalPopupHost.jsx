@@ -137,9 +137,13 @@ function BuddyChatPanel() {
     <GlassModal
       title="Buddy • AI Student Companion"
       subtitle={
-        backendHealth.mode === 'live'
-          ? `Connected to Gemini (${backendHealth.model})`
-          : 'Demo Mode active — Real FastAPI endpoint'
+        backendHealth.loading
+          ? 'Connecting to CampusAI backend...'
+          : !backendHealth.online
+            ? 'Backend offline — retrying connection'
+            : backendHealth.mode === 'live'
+              ? `Connected to Gemini (${backendHealth.model})`
+              : 'Demo Mode active — Real FastAPI endpoint'
       }
       icon={Bot}
       maxWidth="max-w-xl"

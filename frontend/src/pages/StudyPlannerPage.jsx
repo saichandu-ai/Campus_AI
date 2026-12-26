@@ -128,12 +128,22 @@ export function StudyPlannerPage() {
           </div>
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              backendHealth.mode === 'live'
-                ? 'bg-[#A3B18A]/30 text-[#344E41]'
-                : 'bg-[#E8E3F5] text-[#5B4B8A]'
+              backendHealth.loading
+                ? 'bg-[#EEE9DD] text-[#5C6B61]'
+                : !backendHealth.online
+                  ? 'bg-red-100 text-red-800'
+                  : backendHealth.mode === 'live'
+                    ? 'bg-[#A3B18A]/30 text-[#344E41]'
+                    : 'bg-[#E8E3F5] text-[#5B4B8A]'
             }`}
           >
-            {backendHealth.mode === 'live' ? 'Gemini Live Connected' : 'Demo Mode Ready'}
+            {backendHealth.loading
+              ? 'Connecting...'
+              : !backendHealth.online
+                ? 'Backend Offline'
+                : backendHealth.mode === 'live'
+                  ? 'Gemini Live Connected'
+                  : 'Demo Mode Ready'}
           </span>
         </div>
 

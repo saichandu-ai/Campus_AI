@@ -69,7 +69,7 @@ export function CampusProvider({ children }) {
   const [backendHealth, setBackendHealth] = useState({
     loading: true,
     online: false,
-    mode: 'demo',
+    mode: 'checking',
     model: 'gemini-2.5-flash',
   });
 
@@ -88,12 +88,15 @@ export function CampusProvider({ children }) {
   const refreshHealth = useCallback(async () => {
     try {
       const data = await checkHealth();
+      const resolvedMode =
+        data?.mode === 'live' || data?.gemini_configured === true ? 'live' : 'demo';
       setBackendHealth({
         loading: false,
         online: true,
-        mode: data.mode || 'demo',
-        model: data.model || 'gemini-2.5-flash',
+        mode: resolvedMode,
+        model: data?.model || 'gemini-2.5-flash',
       });
+      return true;
     } catch {
       setBackendHealth({
         loading: false,
@@ -101,11 +104,36 @@ export function CampusProvider({ children }) {
         mode: 'offline',
         model: 'gemini-2.5-flash',
       });
+      return false;
     }
   }, []);
 
   useEffect(() => {
-    refreshHealth();
+    let cancelled = false;
+    let retryTimer = null;
+    const retryDelays = [4000, 8000, 12000, 15000];
+
+    const runCheck = async (attempt = 0) => {
+      const ok = await refreshHealth();
+      if (!ok && !cancelled && attempt < retryDelays.length) {
+        retryTimer = setTimeout(() => {
+          runCheck(attempt + 1);
+        }, retryDelays[attempt]);
+      }
+    };
+
+    runCheck();
+
+    const handleOnline = () => {
+      runCheck(0);
+    };
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      window.removeEventListener('online', handleOnline);
+    };
   }, [refreshHealth]);
 
   const addTask = useCallback((taskInput) => {

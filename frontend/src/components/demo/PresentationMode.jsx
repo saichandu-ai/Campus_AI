@@ -114,7 +114,14 @@ export function PresentationMode({ isOpen, onClose }) {
           <p className="text-sm leading-relaxed text-[#1F2A24]">{slide.summary}</p>
           <div className="rounded-2xl border border-[#547D5C]/25 bg-[#F7F5EF] px-4 py-3 text-xs text-[#294635]">
             <strong>Presenter Note:</strong> {slide.note} (AI Backend:{' '}
-            {backendHealth.mode === 'live' ? 'Live Gemini' : 'Demo Mode'})
+            {backendHealth.loading
+              ? 'Connecting...'
+              : !backendHealth.online
+                ? 'Offline'
+                : backendHealth.mode === 'live'
+                  ? 'Live Gemini'
+                  : 'Demo Mode'}
+            )
           </div>
         </div>
 

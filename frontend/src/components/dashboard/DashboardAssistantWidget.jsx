@@ -50,7 +50,14 @@ export function DashboardAssistantWidget() {
             <div>
               <h3 className="text-base font-semibold text-[#1F2A24]">AI Assistant</h3>
               <p className="text-[11px] text-[#66756B]">
-                {backendHealth.mode === 'live' ? 'Gemini Live' : 'Demo Mode'} • Quick Ask
+                {backendHealth.loading
+                  ? 'Connecting...'
+                  : !backendHealth.online
+                    ? 'Backend Offline'
+                    : backendHealth.mode === 'live'
+                      ? 'Gemini Live'
+                      : 'Demo Mode'}{' '}
+                • Quick Ask
               </p>
             </div>
           </div>
