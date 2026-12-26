@@ -126,7 +126,7 @@ def _invoke_gemini(contents, config: types.GenerateContentConfig) -> str:
             raise
         except TimeoutError as exc:
             last_exc = exc
-            if attempt == 0:
+            if attempt < 2:
                 time.sleep(0.4)
                 continue
             logger.exception("Gemini request timed out")
@@ -148,7 +148,7 @@ def _invoke_gemini(contents, config: types.GenerateContentConfig) -> str:
                 )
                 active_model = FALLBACK_GEMINI_MODEL
                 continue
-            if ("503" in msg or "unavailable" in msg or "timeout" in msg) and attempt == 0:
+            if ("503" in msg or "unavailable" in msg or "timeout" in msg) and attempt < 2:
                 time.sleep(0.4)
                 continue
             logger.exception("Gemini invocation failed")
