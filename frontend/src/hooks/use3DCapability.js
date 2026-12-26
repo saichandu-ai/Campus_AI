@@ -23,19 +23,19 @@ export function use3DCapability() {
 
   useEffect(() => {
     const evaluate = () => {
-      const isDesktop = window.innerWidth >= 768;
       const osReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const hasEnoughCores =
         typeof navigator.hardwareConcurrency !== 'number' ||
-        navigator.hardwareConcurrency > 2;
+        navigator.hardwareConcurrency >= 2;
       const hasWebGL = checkWebGLSupport();
 
-      setHardwareReady(isDesktop && !osReducedMotion && hasEnoughCores && hasWebGL);
+      setHardwareReady(!osReducedMotion && hasEnoughCores && hasWebGL);
     };
 
     evaluate();
-    window.addEventListener('resize', evaluate);
-    return () => window.removeEventListener('resize', evaluate);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    mq.addEventListener?.('change', evaluate);
+    return () => mq.removeEventListener?.('change', evaluate);
   }, []);
 
   return hardwareReady && !preferences?.reducedMotion;

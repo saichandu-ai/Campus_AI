@@ -70,9 +70,9 @@ export function UniverseBackground() {
       {/* Keyboard & Touch Accessible 3D Universe Explorer Dock */}
       <nav
         aria-label="3D Universe Locations"
-        className="pointer-events-auto fixed bottom-4 left-1/2 z-30 -translate-x-1/2 hidden sm:flex items-center gap-1.5 rounded-full border border-white/85 bg-white/78 px-2.5 py-1.5 shadow-lg backdrop-blur-xl"
+        className="pointer-events-auto fixed bottom-3 sm:bottom-4 left-1/2 z-30 -translate-x-1/2 flex max-w-[calc(100vw-1rem)] sm:max-w-none overflow-x-auto items-center gap-1 sm:gap-1.5 rounded-full border border-white/85 bg-white/78 px-2 sm:px-2.5 py-1.5 shadow-lg backdrop-blur-xl"
       >
-        <span className="inline-flex items-center gap-1 px-2 text-[10px] font-bold uppercase tracking-wider text-[#547D5C]">
+        <span className="hidden sm:inline-flex items-center gap-1 px-2 text-[10px] font-bold uppercase tracking-wider text-[#547D5C]">
           <Compass className="h-3.5 w-3.5" />
           3D Universe
         </span>

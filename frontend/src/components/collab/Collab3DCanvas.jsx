@@ -147,11 +147,16 @@ function CollabScene({ rooms, onlineUserIds, selectedRoomId, focusPos, onSelectR
 }
 
 export default function Collab3DCanvas(props) {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   return (
     <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0.3, 6.8], fov: 44 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+      camera={{ position: [0, 0.3, isMobile ? 7.8 : 6.8], fov: 44 }}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: isMobile ? 'default' : 'high-performance',
+      }}
       style={{ background: 'transparent' }}
     >
       <CollabScene {...props} />

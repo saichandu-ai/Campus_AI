@@ -8,9 +8,14 @@ function useGlobalPointer() {
   const pointer = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    const onMove = (e) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    const updateFromCoords = (clientX, clientY) => {
+      pointer.current.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.current.y = -(clientY / window.innerHeight) * 2 + 1;
+    };
+    const onMove = (e) => updateFromCoords(e.clientX, e.clientY);
+    const onTouchMove = (e) => {
+      const touch = e.touches?.[0];
+      if (touch) updateFromCoords(touch.clientX, touch.clientY);
     };
     const onLeave = () => {
       pointer.current.x = 0;
@@ -18,9 +23,15 @@ function useGlobalPointer() {
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerleave', onLeave);
+    window.addEventListener('touchstart', onTouchMove, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onLeave, { passive: true });
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('touchstart', onTouchMove);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onLeave);
     };
   }, []);
 
@@ -29,6 +40,9 @@ function useGlobalPointer() {
 
 function InteractiveLocation({
   location,
+  posOverride = null,
+  baseScale = 1,
+  speedFactor = 1,
   rotSpeed = [0.08, 0.16, 0.04],
   floatSpeed = 1.5,
   floatAmp = 0.24,
@@ -51,10 +65,10 @@ function InteractiveLocation({
     const t = state.clock.elapsedTime + phase;
     const px = pointerRef.current.x;
     const py = pointerRef.current.y;
-    const [bx, by, bz] = location.basePos;
+    const [bx, by, bz] = posOverride || location.basePos;
 
     const targetX = bx + px * location.depthSpeed;
-    const targetY = by + py * (location.depthSpeed * 0.72) + Math.sin(t * floatSpeed) * floatAmp;
+    const targetY = by + py * (location.depthSpeed * 0.72) + Math.sin(t * floatSpeed * speedFactor) * floatAmp;
     const targetZ = bz;
 
     projVec.set(targetX, targetY, targetZ).project(camera);
@@ -74,10 +88,10 @@ function InteractiveLocation({
       0.08
     );
 
-    const targetScale = 1 + proximity * 0.14 + (hovered ? 0.16 : 0) + (isFocused ? 0.12 : 0);
+    const targetScale = baseScale * (1 + proximity * 0.14 + (hovered ? 0.16 : 0) + (isFocused ? 0.12 : 0));
     grp.scale.setScalar(THREE.MathUtils.lerp(grp.scale.x, targetScale, 0.1));
 
-    const spinBoost = 1 + proximity * 1.8 + (hovered ? 1.5 : 0);
+    const spinBoost = (1 + proximity * 1.8 + (hovered ? 1.5 : 0)) * speedFactor;
     grp.rotation.x += delta * rotSpeed[0] * spinBoost;
     grp.rotation.y += delta * rotSpeed[1] * spinBoost;
     grp.rotation.z += delta * rotSpeed[2] * spinBoost;
@@ -302,7 +316,16 @@ function AnalyticsLocation({ hovered = false }) {
 }
 
 /* Ambient non-blocking background depth props */
-function AmbientDepthProp({ basePos, depthSpeed, rotSpeed, phase, pointerRef, children }) {
+function AmbientDepthProp({
+  basePos,
+  depthSpeed,
+  rotSpeed,
+  phase,
+  pointerRef,
+  baseScale = 1,
+  speedFactor = 1,
+  children,
+}) {
   const ref = useRef(null);
   useFrame((state, delta) => {
     const grp = ref.current;
@@ -313,14 +336,14 @@ function AmbientDepthProp({ basePos, depthSpeed, rotSpeed, phase, pointerRef, ch
     grp.position.x = THREE.MathUtils.lerp(grp.position.x, basePos[0] + px * depthSpeed, 0.05);
     grp.position.y = THREE.MathUtils.lerp(
       grp.position.y,
-      basePos[1] + py * depthSpeed * 0.7 + Math.sin(t * 1.2) * 0.22,
+      basePos[1] + py * depthSpeed * 0.7 + Math.sin(t * 1.2 * speedFactor) * 0.22,
       0.05
     );
-    grp.rotation.x += delta * rotSpeed[0];
-    grp.rotation.y += delta * rotSpeed[1];
+    grp.rotation.x += delta * rotSpeed[0] * speedFactor;
+    grp.rotation.y += delta * rotSpeed[1] * speedFactor;
   });
   return (
-    <group ref={ref} position={basePos}>
+    <group ref={ref} position={basePos} scale={baseScale}>
       {children}
     </group>
   );
@@ -328,7 +351,14 @@ function AmbientDepthProp({ basePos, depthSpeed, rotSpeed, phase, pointerRef, ch
 
 function UniverseScene({ focusedLocation, onHover, onSelect }) {
   const pointerRef = useGlobalPointer();
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const isMobile = size.width < 768;
+  const isTablet = size.width >= 768 && size.width < 1024;
+  const baseScale = isMobile ? 0.76 : isTablet ? 0.9 : 1;
+  const speedFactor = isMobile ? 0.72 : 1;
+  const xSpread = isMobile ? 0.42 : isTablet ? 0.74 : 1;
+  const ySpread = isMobile ? 1.15 : 1;
+
   const lookTarget = useMemo(() => new THREE.Vector3(0, 0, 0), []);
   const desiredCam = useMemo(() => new THREE.Vector3(0, 0, 8.2), []);
   const desiredLook = useMemo(() => new THREE.Vector3(0, 0, 0), []);
@@ -340,17 +370,18 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
 
     if (focusedLocation) {
       desiredCam.set(
-        focusedLocation.cameraPos[0] + px * 0.22,
-        focusedLocation.cameraPos[1] + py * 0.16,
-        focusedLocation.cameraPos[2]
+        focusedLocation.cameraPos[0] * xSpread + px * 0.22,
+        focusedLocation.cameraPos[1] * ySpread + py * 0.16,
+        focusedLocation.cameraPos[2] + (isMobile ? 2.0 : 0)
       );
       desiredLook.set(
-        focusedLocation.targetPos[0],
-        focusedLocation.targetPos[1],
+        focusedLocation.targetPos[0] * xSpread,
+        focusedLocation.targetPos[1] * ySpread,
         focusedLocation.targetPos[2]
       );
     } else {
-      desiredCam.set(px * 0.9, py * 0.58, 8.2);
+      const defaultZ = isMobile ? 10.6 : isTablet ? 9.0 : 8.2;
+      desiredCam.set(px * (isMobile ? 0.55 : 0.9), py * (isMobile ? 0.4 : 0.58), defaultZ);
       desiredLook.set(px * 0.22, py * 0.15, 0);
     }
 
@@ -378,18 +409,18 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
       <pointLight position={[0, 3, 2.5]} intensity={0.9} color="#99F6E4" distance={16} />
 
       <Sparkles
-        count={40}
-        scale={[15, 10, 9]}
-        size={2.2}
-        speed={0.22}
+        count={isMobile ? 18 : 40}
+        scale={[15 * xSpread, 10 * ySpread, 9]}
+        size={isMobile ? 2.0 : 2.2}
+        speed={0.22 * speedFactor}
         opacity={0.45}
         color="#F3D59B"
       />
       <Sparkles
-        count={30}
-        scale={[13, 8, 7]}
+        count={isMobile ? 12 : 30}
+        scale={[13 * xSpread, 8 * ySpread, 7]}
         size={1.8}
-        speed={0.28}
+        speed={0.28 * speedFactor}
         opacity={0.4}
         color="#C8BFE7"
       />
@@ -399,6 +430,9 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
         <InteractiveLocation
           key={loc.id}
           location={loc}
+          posOverride={[loc.basePos[0] * xSpread, loc.basePos[1] * ySpread, loc.basePos[2]]}
+          baseScale={baseScale}
+          speedFactor={speedFactor}
           phase={idx * 1.3}
           pointerRef={pointerRef}
           isFocused={focusedLocation?.id === loc.id}
@@ -411,11 +445,13 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
 
       {/* Far Atmospheric Depth Objects */}
       <AmbientDepthProp
-        basePos={[-5.8, 3.2, -5.8]}
+        basePos={[-5.8 * xSpread, 3.2 * ySpread, -5.8]}
         depthSpeed={0.24}
         rotSpeed={[0.04, 0.08]}
         phase={0.7}
         pointerRef={pointerRef}
+        baseScale={baseScale}
+        speedFactor={speedFactor}
       >
         <Float speed={1.4} floatIntensity={0.2}>
           <mesh>
@@ -430,11 +466,13 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
       </AmbientDepthProp>
 
       <AmbientDepthProp
-        basePos={[0.4, 3.7, -6.2]}
+        basePos={[0.4 * xSpread, 3.7 * ySpread, -6.2]}
         depthSpeed={0.2}
         rotSpeed={[0.06, 0.1]}
         phase={2.5}
         pointerRef={pointerRef}
+        baseScale={baseScale}
+        speedFactor={speedFactor}
       >
         <mesh>
           <sphereGeometry args={[0.58, 24, 24]} />
@@ -450,11 +488,13 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
       </AmbientDepthProp>
 
       <AmbientDepthProp
-        basePos={[5.9, -2.7, -5.8]}
+        basePos={[5.9 * xSpread, -2.7 * ySpread, -5.8]}
         depthSpeed={0.22}
         rotSpeed={[0.07, 0.05]}
         phase={4.1}
         pointerRef={pointerRef}
+        baseScale={baseScale}
+        speedFactor={speedFactor}
       >
         <mesh>
           <torusGeometry args={[0.74, 0.08, 14, 44]} />
@@ -480,11 +520,16 @@ function UniverseScene({ focusedLocation, onHover, onSelect }) {
 }
 
 export default function UniverseCanvas({ focusedLocation, onHover, onSelect }) {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   return (
     <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 8.2], fov: 46 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+      camera={{ position: [0, 0, isMobile ? 10.6 : 8.2], fov: 46 }}
+      gl={{
+        antialias: !isMobile,
+        alpha: true,
+        powerPreference: isMobile ? 'default' : 'high-performance',
+      }}
       style={{ background: 'transparent' }}
     >
       <UniverseScene

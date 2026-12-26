@@ -272,11 +272,16 @@ function BuddyModel() {
 }
 
 export default function Companion3DCanvas() {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [0, 0.35, 3.8], fov: 38 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: isMobile ? 'default' : 'high-performance',
+      }}
       style={{ background: 'transparent' }}
     >
       <ambientLight intensity={1.15} color="#FFFDF8" />
