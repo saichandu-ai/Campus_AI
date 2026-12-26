@@ -3,7 +3,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { checkHealth } from '../services/api';
 import { getBackendStatus } from '../utils/backendStatus';
 import { DEFAULT_PREFERENCES, STORAGE_KEYS, generateId } from '../services/storage';
-import { getOffsetDateISO, getTodayISO } from '../utils/dateUtils';
+import { getTodayISO } from '../utils/dateUtils';
 import {
   computeFocusStats,
   computeGoalStats,
@@ -257,128 +257,6 @@ export function CampusProvider({ children }) {
   const updatePreferences = useCallback((updates) => {
     setPreferences((prev) => ({ ...prev, ...updates }));
   }, [setPreferences]);
-
-  const loadSampleData = useCallback(() => {
-    const today = getTodayISO();
-    const yesterday = getOffsetDateISO(-1);
-    const twoDaysAgo = getOffsetDateISO(-2);
-    const tomorrow = getOffsetDateISO(1);
-    const nextWeek = getOffsetDateISO(3);
-
-    setTasks([
-      {
-        id: generateId('task'),
-        title: 'Review Data Structures: Trees & Graphs',
-        description: 'Summarize BFS/DFS traversal patterns and time complexity.',
-        priority: 'High',
-        dueDate: today,
-        category: 'Computer Science',
-        completed: false,
-        createdAt: new Date().toISOString(),
-        completedAt: null,
-      },
-      {
-        id: generateId('task'),
-        title: 'Complete Linear Algebra Problem Set 4',
-        description: 'Focus on eigenvalues and orthogonal projections.',
-        priority: 'Medium',
-        dueDate: today,
-        category: 'Mathematics',
-        completed: true,
-        createdAt: new Date().toISOString(),
-        completedAt: `${today}T09:30:00.000Z`,
-      },
-      {
-        id: generateId('task'),
-        title: 'Draft Ethics in AI Reading Reflection',
-        description: '500-word synthesis of Chapter 3.',
-        priority: 'Low',
-        dueDate: tomorrow,
-        category: 'Humanities',
-        completed: false,
-        createdAt: new Date().toISOString(),
-        completedAt: null,
-      },
-      {
-        id: generateId('task'),
-        title: 'Build React Custom Hook Lab',
-        description: 'Implement debounced search and local storage sync.',
-        priority: 'High',
-        dueDate: nextWeek,
-        category: 'Web Dev',
-        completed: false,
-        createdAt: new Date().toISOString(),
-        completedAt: null,
-      },
-      {
-        id: generateId('task'),
-        title: 'Python FastAPI Routing Quiz Prep',
-        description: 'Practice Pydantic validation and status codes.',
-        priority: 'Medium',
-        dueDate: yesterday,
-        category: 'Backend',
-        completed: true,
-        createdAt: new Date().toISOString(),
-        completedAt: `${yesterday}T16:00:00.000Z`,
-      },
-    ]);
-
-    setGoals([
-      {
-        id: generateId('goal'),
-        title: 'Deep Focus Study Blocks',
-        unit: 'sessions',
-        target: 4,
-        current: 2,
-        completed: false,
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: generateId('goal'),
-        title: 'Algorithm Practice Problems',
-        unit: 'problems',
-        target: 5,
-        current: 5,
-        completed: true,
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: generateId('goal'),
-        title: 'Read Academic Papers / Notes',
-        unit: 'pages',
-        target: 20,
-        current: 12,
-        completed: false,
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-
-    setFocusSessions([
-      {
-        id: generateId('focus'),
-        mode: 'focus',
-        durationMinutes: 25,
-        label: 'Trees & Graphs Notes',
-        completedAt: `${today}T08:45:00.000Z`,
-      },
-      {
-        id: generateId('focus'),
-        mode: 'focus',
-        durationMinutes: 25,
-        label: 'Linear Algebra Set 4',
-        completedAt: `${yesterday}T14:20:00.000Z`,
-      },
-      {
-        id: generateId('focus'),
-        mode: 'focus',
-        durationMinutes: 25,
-        label: 'FastAPI Pydantic Practice',
-        completedAt: `${twoDaysAgo}T11:10:00.000Z`,
-      },
-    ]);
-
-    notify('Sample student data loaded into LocalStorage.', 'success');
-  }, [setTasks, setGoals, setFocusSessions, notify]);
 
   const clearAllData = useCallback(() => {
     setTasks([]);
@@ -867,7 +745,6 @@ export function CampusProvider({ children }) {
     deleteGoal,
     recordFocusSession,
     updatePreferences,
-    loadSampleData,
     clearAllData,
     taskStats,
     goalStats,

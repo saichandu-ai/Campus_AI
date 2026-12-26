@@ -38,7 +38,6 @@ export function DashboardPage() {
     addTask,
     toggleTask,
     deleteTask,
-    loadSampleData,
     notify,
   } = useCampus();
   const { openPopup } = usePopup();
@@ -199,15 +198,8 @@ export function DashboardPage() {
         {isFreshWorkspace && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#547D5C]/30 bg-[#F7F5EF]/90 px-4 py-3 text-xs">
             <span className="text-[#4B5A51]">
-              Starting fresh? All statistics come directly from your stored tasks, goals, and focus sessions.
+              Starting fresh — add your first task, daily goal, or focus session to begin tracking your real progress.
             </span>
-            <button
-              type="button"
-              onClick={loadSampleData}
-              className="rounded-xl bg-[#294635] px-3.5 py-1.5 font-semibold text-[#F7F5EF] transition hover:bg-[#1f3628]"
-            >
-              Load Sample Student Data
-            </button>
           </div>
         )}
       </section>

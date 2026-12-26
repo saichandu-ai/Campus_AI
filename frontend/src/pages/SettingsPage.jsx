@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   Bell,
   Compass,
-  Database,
   RefreshCw,
   RotateCcw,
   Save,
@@ -21,7 +20,6 @@ export function SettingsPage() {
     backendHealth,
     backendStatus,
     refreshHealth,
-    loadSampleData,
     clearAllData,
     startOnboarding,
     notify,
@@ -354,19 +352,10 @@ export function SettingsPage() {
       <div className="campus-card rounded-2xl p-6">
         <h3 className="text-base font-semibold text-[#1F2A24]">Workspace Data</h3>
         <p className="mt-0.5 text-xs text-[#66756B]">
-          Load sample student data to explore charts or clear all stored tasks, goals, and focus history.
+          Clear your locally stored tasks, goals, and focus history.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={loadSampleData}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#547D5C]/20 px-4 py-2.5 text-xs font-semibold text-[#294635] hover:bg-[#547D5C]/30"
-          >
-            <Database className="h-4 w-4" />
-            Load Sample Student Data
-          </button>
-
           <button
             type="button"
             onClick={clearAllData}
