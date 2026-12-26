@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F7F5EF;
+  --color-cream: #EEE9DD;
+  --color-sage: #547D5C;
+  --color-forest: #294635;
+  --color-lavender: #7966A9;
+  --color-lavender-deep: #7966A9;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F5EF;
+    color: #1F2A24;
+    color-scheme: light;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #294635;
+    outline-offset: 2px;
+  }
+}
+
+.campus-ambient-bg {
+  background-color: #F7F5EF;
+  background-image:
+    radial-gradient(at 12% 8%, rgba(163, 177, 138, 0.16) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(200, 191, 231, 0.24) 0px, transparent 44%),
+    radial-gradient(at 78% 88%, rgba(238, 233, 221, 0.55) 0px, transparent 50%),
+    radial-gradient(rgba(52, 78, 65, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+}
+
+.campus-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(52, 78, 65, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 24px -6px rgba(41, 70, 53, 0.08),
+    0 1px 3px rgba(41, 70, 53, 0.04);
+}
+
+.campus-card-hover {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.campus-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 28px -8px rgba(52, 78, 65, 0.11),
+    0 4px 10px -2px rgba(52, 78, 65, 0.05);
+  border-color: rgba(163, 177, 138, 0.45);
+}
+
+.campus-glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 30px -8px rgba(52, 78, 65, 0.14),
+    0 0 0 1px rgba(52, 78, 65, 0.06);
+}
+
+@keyframes campus-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes campus-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.4deg);
+  }
+}
+
+@keyframes campus-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes campus-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-campus-float {
+  animation: campus-float 5.2s ease-in-out infinite;
+}
+
+.animate-campus-float-slow {
+  animation: campus-float-slow 7.2s ease-in-out infinite;
+}
+
+.animate-campus-enter {
+  animation: campus-fade-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.campus-skeleton {
+  background: linear-gradient(90deg, #eee9dd 25%, #f7f5ef 50%, #eee9dd 75%);
+  background-size: 200% 100%;
+  animation: campus-shimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-campus-float,
+  .animate-campus-float-slow,
+  .animate-campus-enter,
+  .campus-skeleton {
+    animation: none;
+  }
+}
+
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-animation-intensity='low'] .animate-campus-float {
+  animation-duration: 9s;
+}
+
+html[data-animation-intensity='high'] .animate-campus-float {
+  animation-duration: 3.4s;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 78, 65, 0.18);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 78, 65, 0.32);
+}
